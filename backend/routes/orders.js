@@ -14,7 +14,7 @@ router.get('/', requireAuth, async (req, res, next) => {
     } catch (err) {
         next(err);
     }
-});
+}); 
 
 // User: create order (requires login so we can attach userId)
 router.post('/', requireAuth, async (req, res, next) => {

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Mini Food Ordering</title>
+    <meta name="api-base" content="https://your-backend.example.com">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -53,8 +54,9 @@
             <div style="margin-top:10px;color:#9ca3af">New here? <a href="register.html" style="color:#93c5fd">Create an account</a></div>
         </div>
     </main>
+    <script src="config.js"></script>
     <script>
-      const apiBase = (new URLSearchParams(location.search).get('api') || 'http://localhost:4000').replace(/\/$/, '');
+      const apiBase = window.API_BASE;
       const form = document.getElementById('login-form');
       const togglePwd = document.getElementById('togglePwd');
       const pwdInput = document.getElementById('password');

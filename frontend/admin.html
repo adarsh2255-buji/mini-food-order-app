@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel - Mini Food Ordering</title>
+    <meta name="api-base" content="https://your-backend.example.com">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -40,8 +41,9 @@
             <div id="msg" class="msg"></div>
         </aside>
     </main>
+    <script src="config.js"></script>
     <script>
-      const apiBase = (new URLSearchParams(location.search).get('api') || 'http://localhost:4000').replace(/\/$/, '');
+      const apiBase = window.API_BASE;
       const token = localStorage.getItem('token');
       const user = JSON.parse(localStorage.getItem('user') || 'null');
       if (!token || !user || user.role !== 'admin') {

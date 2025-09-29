@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Us - Mini Food Ordering</title>
+    <meta name="api-base" content="https://your-backend.example.com">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -33,8 +34,9 @@
         </form>
         <div id="msg" class="msg" style="margin-top:8px"></div>
     </main>
+    <script src="config.js"></script>
     <script>
-      const apiBase = (new URLSearchParams(location.search).get('api') || 'http://localhost:4000').replace(/\/$/, '');
+      const apiBase = window.API_BASE;
       const token = localStorage.getItem('token');
       if (token) {
         document.getElementById('logoutBtn').style.display='inline-block';
