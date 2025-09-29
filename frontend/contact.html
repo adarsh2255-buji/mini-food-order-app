@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Mini Food Ordering</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+          <a class="brand" href="index.html">
+            <span class="logo"></span>
+            <strong>Mini Food</strong>
+          </a>
+          <nav>
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+            <a href="login.html" id="loginLink">Login</a>
+            <a href="register.html" id="registerLink">Register</a>
+            <button id="logoutBtn" style="display:none">Logout</button>
+          </nav>
+        </div>
+    </header>
+    <main style="max-width:600px;margin:24px auto;padding:0 16px;">
+        <h2>Contact Us</h2>
+        <form id="contact-form">
+            <input type="text" id="name" placeholder="Your name" required>
+            <input type="email" id="email" placeholder="Email" required>
+            <textarea id="message" placeholder="Message" required></textarea>
+            <button type="submit">Send</button>
+        </form>
+        <div id="msg" class="msg" style="margin-top:8px"></div>
+    </main>
+    <script>
+      const apiBase = (new URLSearchParams(location.search).get('api') || 'http://localhost:4000').replace(/\/$/, '');
+      const token = localStorage.getItem('token');
+      if (token) {
+        document.getElementById('logoutBtn').style.display='inline-block';
+        document.getElementById('loginLink').style.display='none';
+        document.getElementById('registerLink').style.display='none';
+        document.getElementById('logoutBtn').addEventListener('click', ()=>{ localStorage.clear(); location.reload(); });
+      }
+      document.getElementById('contact-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const message = document.getElementById('message').value.trim();
+        const msg = document.getElementById('msg');
+        msg.textContent='';
+        try {
+          const res = await fetch(`${apiBase}/api/contact`, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ name, email, message }) });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Failed to send');
+          msg.style.color = '#065f46'; msg.textContent = 'Message sent!';
+          e.target.reset();
+        } catch (err) {
+          msg.style.color = '#b91c1c'; msg.textContent = err.message;
+        }
+      });
+    </script>
+</body>
+</html>
+
+

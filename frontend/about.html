@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Mini Food Ordering</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+          <a class="brand" href="index.html">
+            <span class="logo"></span>
+            <strong>Mini Food</strong>
+          </a>
+          <nav>
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+            <a href="login.html" id="loginLink">Login</a>
+            <a href="register.html" id="registerLink">Register</a>
+            <button id="logoutBtn" style="display:none">Logout</button>
+          </nav>
+        </div>
+    </header>
+    <main style="max-width:900px;margin:24px auto;padding:0 16px;">
+        <h2>About Us</h2>
+        <p>Mini Food is a lightweight demo of a modern food ordering experience using HTML/CSS/JS + Express + MongoDB.</p>
+        <p>It showcases browsing a menu, cart, checkout, user accounts, and an admin panel for managing items.</p>
+    </main>
+    <script>
+      const token = localStorage.getItem('token');
+      if (token) {
+        document.getElementById('logoutBtn').style.display='inline-block';
+        document.getElementById('loginLink').style.display='none';
+        document.getElementById('registerLink').style.display='none';
+        document.getElementById('logoutBtn').addEventListener('click', ()=>{ localStorage.clear(); location.reload(); });
+      }
+    </script>
+</body>
+</html>
+
+

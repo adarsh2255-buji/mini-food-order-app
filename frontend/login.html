@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Mini Food Ordering</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+          <a class="brand" href="index.html">
+            <span class="logo"></span>
+            <strong>Mini Food</strong>
+          </a>
+          <nav>
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+            <a href="register.html">Register</a>
+          </nav>
+        </div>
+    </header>
+    <main style="max-width:640px;margin:56px auto;padding:0 16px;">
+        <div style="background: linear-gradient(180deg, rgba(17,24,39,0.9), rgba(17,24,39,0.6)); border: 1px solid rgba(99,102,241,0.2); border-radius: 16px; padding: 22px; box-shadow: 0 10px 28px rgba(0,0,0,0.35)">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                <span class="logo" style="width:32px;height:32px;border-radius:10px;background: linear-gradient(135deg,#60a5fa,#34d399);"></span>
+                <div>
+                    <h2 style="margin:0">Welcome back</h2>
+                    <small style="color:#9ca3af">Sign in to continue to Mini Food</small>
+                </div>
+            </div>
+            <form id="login-form">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="you@example.com" required>
+
+                <label for="password" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>Password</span>
+                  <button id="togglePwd" type="button" style="background:transparent;border:1px solid rgba(99,102,241,0.25);padding:2px 8px;border-radius:8px;color:#dbeafe">Show</button>
+                </label>
+                <input type="password" id="password" placeholder="••••••••" required>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin:6px 0 10px;">
+                    <label style="display:flex;align-items:center;gap:8px;color:#cbd5e1">
+                        <input type="checkbox" id="remember"> Remember me
+                    </label>
+                    <a href="#" style="color:#93c5fd; text-decoration:none">Forgot password?</a>
+                </div>
+
+                <button id="submitBtn" type="submit" style="width:100%">Login</button>
+            </form>
+            <div id="msg" class="msg" style="margin-top:10px"></div>
+            <div style="margin-top:10px;color:#9ca3af">New here? <a href="register.html" style="color:#93c5fd">Create an account</a></div>
+        </div>
+    </main>
+    <script>
+      const apiBase = (new URLSearchParams(location.search).get('api') || 'http://localhost:4000').replace(/\/$/, '');
+      const form = document.getElementById('login-form');
+      const togglePwd = document.getElementById('togglePwd');
+      const pwdInput = document.getElementById('password');
+      const emailInput = document.getElementById('email');
+      const remember = document.getElementById('remember');
+      const submitBtn = document.getElementById('submitBtn');
+      const msg = document.getElementById('msg');
+
+      // Prefill email if remembered
+      const savedEmail = localStorage.getItem('rememberEmail');
+      if (savedEmail) { emailInput.value = savedEmail; remember.checked = true; }
+
+      togglePwd.addEventListener('click', () => {
+        const isPw = pwdInput.type === 'password';
+        pwdInput.type = isPw ? 'text' : 'password';
+        togglePwd.textContent = isPw ? 'Hide' : 'Show';
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const password = pwdInput.value.trim();
+        msg.textContent = '';
+        if (!email || !password) { msg.style.color = '#b91c1c'; msg.textContent = 'Please enter email and password.'; return; }
+        submitBtn.disabled = true; submitBtn.textContent = 'Signing in...';
+        try {
+          const res = await fetch(`${apiBase}/api/auth/login`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json().catch(()=>({}));
+          if (!res.ok) throw new Error(data.error || 'Invalid email or password');
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          if (remember.checked) localStorage.setItem('rememberEmail', email); else localStorage.removeItem('rememberEmail');
+          location.href = data.user.role === 'admin' ? 'admin.html' : 'index.html';
+        } catch (err) {
+          msg.style.color = '#b91c1c';
+          msg.textContent = err.message;
+        } finally {
+          submitBtn.disabled = false; submitBtn.textContent = 'Login';
+        }
+      });
+    </script>
+</body>
+</html>
+
+

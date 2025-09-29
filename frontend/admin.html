@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Mini Food Ordering</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+          <a class="brand" href="index.html">
+            <span class="logo"></span>
+            <strong>Mini Food</strong>
+          </a>
+          <nav>
+            <a href="admin.html">Admin</a>
+            <a href="index.html">Home</a>
+            <button id="logout">Logout</button>
+          </nav>
+        </div>
+    </header>
+    <main>
+        <section>
+            <h2>Foods</h2>
+            <div id="foods" class="grid"></div>
+        </section>
+        <aside>
+            <h2>Add / Edit Food</h2>
+            <form id="food-form">
+                <input type="text" id="name" placeholder="Name" required>
+                <input type="number" step="0.01" id="price" placeholder="Price" required>
+                <input type="text" id="category" placeholder="Category">
+                <input type="text" id="imageUrl" placeholder="Image URL">
+                <textarea id="description" placeholder="Description"></textarea>
+                <label style="display:block;margin:6px 0"><input type="checkbox" id="isAvailable" checked> Available</label>
+                <button type="submit">Save</button>
+                <button id="reset" type="button">Reset</button>
+            </form>
+            <div id="msg" class="msg"></div>
+        </aside>
+    </main>
+    <script>
+      const apiBase = (new URLSearchParams(location.search).get('api') || 'http://localhost:4000').replace(/\/$/, '');
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || 'null');
+      if (!token || !user || user.role !== 'admin') {
+        location.href = 'login.html';
+      }
+
+      document.getElementById('logout').addEventListener('click', () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        location.href = 'login.html';
+      });
+
+      async function loadFoods() {
+        const res = await fetch(`${apiBase}/api/foods`);
+        const foods = await res.json();
+        renderFoods(foods);
+      }
+
+      function renderFoods(foods) {
+        const wrap = document.getElementById('foods');
+        wrap.innerHTML = '';
+        foods.forEach(f => {
+          const el = document.createElement('div');
+          el.className = 'card';
+          el.innerHTML = `
+            <img src="${f.imageUrl || ''}" alt="${f.name}">
+            <div class="content">
+              <div class="row"><strong>${f.name}</strong><span>$${(Math.round(f.price*100)/100).toFixed(2)}</span></div>
+              <small>${f.category || ''}</small>
+              <p>${f.description || ''}</p>
+              <div class="row">
+                <button data-edit="${f._id}">Edit</button>
+                <button data-del="${f._id}" style="background:#b91c1c">Delete</button>
+              </div>
+            </div>`;
+          el.querySelector('[data-edit]').addEventListener('click', () => fillForm(f));
+          el.querySelector('[data-del]').addEventListener('click', () => delFood(f._id));
+          wrap.appendChild(el);
+        });
+      }
+
+      function fillForm(f) {
+        document.getElementById('food-form').dataset.id = f._id;
+        name.value = f.name; price.value = f.price; category.value = f.category || '';
+        imageUrl.value = f.imageUrl || ''; description.value = f.description || '';
+        isAvailable.checked = !!f.isAvailable;
+      }
+
+      async function delFood(id) {
+        if (!confirm('Delete this food?')) return;
+        const res = await fetch(`${apiBase}/api/foods/${id}`, {
+          method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) loadFoods();
+      }
+
+      const form = document.getElementById('food-form');
+      const name = document.getElementById('name');
+      const price = document.getElementById('price');
+      const category = document.getElementById('category');
+      const imageUrl = document.getElementById('imageUrl');
+      const description = document.getElementById('description');
+      const isAvailable = document.getElementById('isAvailable');
+      const msg = document.getElementById('msg');
+      document.getElementById('reset').addEventListener('click', () => {
+        form.reset(); delete form.dataset.id; msg.textContent = '';
+      });
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = { name: name.value.trim(), price: parseFloat(price.value), category: category.value.trim(), imageUrl: imageUrl.value.trim(), description: description.value.trim(), isAvailable: isAvailable.checked };
+        const id = form.dataset.id;
+        const url = id ? `${apiBase}/api/foods/${id}` : `${apiBase}/api/foods`;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify(payload) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { msg.style.color = '#b91c1c'; msg.textContent = data.error || 'Save failed'; return; }
+        msg.style.color = '#065f46'; msg.textContent = 'Saved';
+        form.reset(); delete form.dataset.id; loadFoods();
+      });
+
+      loadFoods();
+    </script>
+</body>
+</html>
+
+
